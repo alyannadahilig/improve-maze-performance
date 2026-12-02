@@ -68,6 +68,9 @@ public class MazeSolver {
 
     /** Stores one Cell object per grid location. Rows increase downward. */
     static class Maze {
+
+        private static final Direction[] DIRECTIONS = Direction.values();
+
         final int mazeSize;
         final Cell[][] cells;
 
@@ -124,7 +127,7 @@ public class MazeSolver {
                 Cell currentCell = generationStack.peek();
                 // Collect directions leading to cells not yet connected to the maze.
                 List<Direction> availableDirections = new ArrayList<>();
-                for (Direction direction : Direction.values()) {
+                for (Direction direction : DIRECTIONS) {
                     Cell neighborCell = getNeighbor(currentCell, direction);
                     if (neighborCell != null && !visitedCells.contains(neighborCell)) {
                         availableDirections.add(direction);
@@ -165,7 +168,7 @@ public class MazeSolver {
         /** Collect adjacent cells accessible through open passages. */
         List<Cell> findReachableNeighbors(Cell currentCell) {
             List<Cell> reachableNeighbors = new ArrayList<>();
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : DIRECTIONS) {
                 Cell neighborCell = getNeighbor(currentCell, direction);
                 if (neighborCell != null && !currentCell.hasWall(direction)) {
                     reachableNeighbors.add(neighborCell);
