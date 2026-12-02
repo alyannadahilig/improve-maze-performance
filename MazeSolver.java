@@ -123,10 +123,13 @@ public class MazeSolver {
             generationStack.push(startCell);
             visitedCells.add(startCell);
 
+            List<Direction> availableDirections = new ArrayList<>();
+
             while (!generationStack.isEmpty()) {
                 Cell currentCell = generationStack.peek();
                 // Collect directions leading to cells not yet connected to the maze.
-                List<Direction> availableDirections = new ArrayList<>();
+                availableDirections.clear();
+
                 for (Direction direction : DIRECTIONS) {
                     Cell neighborCell = getNeighbor(currentCell, direction);
                     if (neighborCell != null && !visitedCells.contains(neighborCell)) {
