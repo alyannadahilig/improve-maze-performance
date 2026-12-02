@@ -2,14 +2,12 @@ import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
-import java.util.Set;
 import java.util.Stack;
 
 /** Generates a square maze and finds a shortest path using breadth-first search. */
@@ -117,26 +115,26 @@ public class MazeSolver {
 
         /** Randomized depth-first traversal connects every cell to the maze. */
         void carveMaze(Random random) {
-            Set<Cell> visitedCells = new HashSet<>();
+            boolean[][] visitedCells = new boolean[mazeSize][mazeSize];
             Stack<Cell> generationStack = new Stack<>();
             Cell startCell = cells[0][0];
             generationStack.push(startCell);
-            visitedCells.add(startCell);
-
+            visitedCells[0][0] = true;
+        
             List<Direction> availableDirections = new ArrayList<>();
-
+        
             while (!generationStack.isEmpty()) {
                 Cell currentCell = generationStack.peek();
                 // Collect directions leading to cells not yet connected to the maze.
                 availableDirections.clear();
-
+        
                 for (Direction direction : DIRECTIONS) {
                     Cell neighborCell = getNeighbor(currentCell, direction);
-                    if (neighborCell != null && !visitedCells.contains(neighborCell)) {
+                    if (neighborCell != null && !visitedCells[neighborCell.row][neighborCell.column]) {
                         availableDirections.add(direction);
                     }
                 }
-
+        
                 if (availableDirections.isEmpty()) {
                     // Backtrack when there are no unvisited neighbors.
                     generationStack.pop();
@@ -145,7 +143,7 @@ public class MazeSolver {
                     Direction direction = availableDirections.get(randomIndex);
                     Cell neighborCell = getNeighbor(currentCell, direction);
                     openPassage(currentCell, direction);
-                    visitedCells.add(neighborCell);
+                    visitedCells[neighborCell.row][neighborCell.column] = true;
                     generationStack.push(neighborCell);
                 }
             }
@@ -185,13 +183,13 @@ public class MazeSolver {
             Cell startCell = cells[0][0];
             Cell goalCell = cells[mazeSize - 1][mazeSize - 1];
             Queue<Cell> searchQueue = new LinkedList<>();
-            // Each grid location has exactly one Cell, so reference equality suffices.
-            Set<Cell> visitedCells = new HashSet<>();
+            // Use each cell's row and column to track whether it has been visited.
+            boolean[][] visitedCells = new boolean[mazeSize][mazeSize];
             Map<Cell, Cell> predecessors = new HashMap<>();
             searchQueue.add(startCell);
-            visitedCells.add(startCell);
+            visitedCells[0][0] = true;
             int cellsExplored = 0;
-
+        
             while (!searchQueue.isEmpty()) {
                 Cell currentCell = searchQueue.remove();
                 cellsExplored++;
@@ -201,7 +199,8 @@ public class MazeSolver {
                 }
                 for (Cell neighborCell : findReachableNeighbors(currentCell)) {
                     // Mark cells when discovered so they enter the queue only once.
-                    if (visitedCells.add(neighborCell)) {
+                    if (!visitedCells[neighborCell.row][neighborCell.column]) {
+                        visitedCells[neighborCell.row][neighborCell.column] = true;
                         predecessors.put(neighborCell, currentCell);
                         searchQueue.add(neighborCell);
                     }
